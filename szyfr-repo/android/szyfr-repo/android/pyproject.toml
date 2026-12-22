@@ -1,0 +1,13 @@
+[tool.briefcase]
+project_name = "Szyfr"
+bundle = "pl.szyfr"
+version = "1.0.0"
+license.file = "LICENSE"
+
+[tool.briefcase.app.szyfr]
+formal_name = "Szyfr"
+description = "Szyfrowanie wiadomosci do przepisywania recznego"
+sources = ["src/szyfr"]
+
+[tool.briefcase.app.szyfr.android]
+requires = ["toga-android", "cryptography"]
