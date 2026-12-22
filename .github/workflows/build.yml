@@ -1,41 +1,17 @@
-name: Zbuduj EXE i APK
-on: workflow_dispatch
-permissions:
-  contents: write
-jobs:
-  exe:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.12"}
-      - run: pip install cryptography pyinstaller
-      - run: pyinstaller --onefile --windowed --name Szyfr szyfr.py
-      - uses: actions/upload-artifact@v4
-        with: {name: exe, path: dist/Szyfr.exe}
-  apk:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.12"}
-      - name: Wytnij czesc szyfrujaca z szyfr.py
-        run: sed '/^# --- okno ---/,$d; /tkinter/d' szyfr.py > android/src/szyfr/rdzen.py
-      - run: pip install briefcase
-      - name: Buduj APK
-        working-directory: android
-        run: |
-          yes | briefcase create android
-          briefcase build android --no-input
-          cp "$(find build -name '*debug.apk' | head -n1)" ../Szyfr.apk
-      - uses: actions/upload-artifact@v4
-        with: {name: apk, path: Szyfr.apk}
-  wydanie:
-    needs: [exe, apk]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with: {merge-multiple: true}
-      - run: gh release create "v1.0.${{ github.run_number }}" Szyfr.exe Szyfr.apk --repo "$GITHUB_REPOSITORY" --title "Szyfr 1.0.${{ github.run_number }}"
-        env:
-          GH_TOKEN: ${{ github.token }}
+[tool.briefcase]
+project_name = "Szyfr"
+bundle = "pl.szyfr"
+version = "1.0.0"
+license.file = "LICENSE"
+
+[tool.briefcase.app.szyfr]
+formal_name = "Szyfr"
+description = "Szyfrowanie wiadomosci do przepisywania recznego"
+sources = ["src/szyfr"]
+
+[tool.briefcase.app.szyfr.android]
+requires = ["toga-android", "cryptography"]
+base_theme = "Theme.MaterialComponents.Light.DarkActionBar"
+build_gradle_dependencies = [
+    "com.google.android.material:material:1.12.0",
+]
